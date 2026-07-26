@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>婚宴座位查詢</title>
+<style>
+  :root {
+    --bg: #fdf6f2;
+    --card-bg: #ffffff;
+    --text: #3a2e2a;
+    --subtext: #8a7a72;
+    --accent: #b8763e;
+    --accent-dark: #96602f;
+    --border: #ecdfd6;
+    --miss-bg: #fff4f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #201a17;
+      --card-bg: #2b2320;
+      --text: #f2e9e4;
+      --subtext: #b8a89e;
+      --accent: #e0a868;
+      --accent-dark: #f0bc82;
+      --border: #423630;
+      --miss-bg: #3a2823;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 60px;
+  }
+  .wrap { width: 100%; max-width: 440px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 6px; letter-spacing: 0.05em; }
+  header p { margin: 0; color: var(--subtext); font-size: 0.95rem; }
+  .search-box {
+    width: 100%;
+    padding: 16px 18px;
+    font-size: 1.15rem;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .hint { text-align: center; color: var(--subtext); margin-top: 24px; font-size: 0.95rem; line-height: 1.6; }
+  .results { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card .name { font-size: 1.05rem; font-weight: 600; }
+  .card .party { font-size: 0.85rem; color: var(--subtext); margin-top: 2px; }
+  .card .table {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    white-space: nowrap;
+    margin-left: 12px;
+  }
+  .no-match {
+    background: var(--miss-bg);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    color: var(--subtext);
+    line-height: 1.7;
+  }
+  footer { text-align: center; color: var(--subtext); font-size: 0.8rem; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>婚宴座位查詢</h1>
+    <p>洪宇立 ♥ 陳翊安　2026.09.27</p>
+  </header>
+
+  <input id="q" class="search-box" type="text" placeholder="請輸入您的姓名" autocomplete="off" autofocus>
+
+  <div id="hint" class="hint">輸入姓名後會自動顯示您的桌次</div>
+  <div id="results" class="results"></div>
+
+  <footer>如查不到您的姓名，請洽現場招待人員</footer>
+</div>
+
+<script>
+const SEAT_DATA = /*__DATA__*/[{"name":"李松齡","count":2,"table":"10桌"},{"name":"吳炘婷","count":1,"table":"2桌"},{"name":"鄒大帥哥","count":1,"table":"8桌"},{"name":"陳翊欣","count":2,"table":"6桌"},{"name":"阿蒂","count":1,"table":"15桌"},{"name":"李毓簫","count":1,"table":"8桌"},{"name":"謝雨晉","count":1,"table":"9桌"},{"name":"鄧鈞駿","count":1,"table":"9桌"},{"name":"陳奕帆","count":2,"table":"9桌"},{"name":"劉鎮宇","count":2,"table":"9桌"},{"name":"周柏文","count":1,"table":"9桌"},{"name":"張峻瑋","count":1,"table":"9桌"},{"name":"徐安琪","count":1,"table":"9桌"},{"name":"徐立功","count":1,"table":"9桌"},{"name":"林廷瑋","count":1,"table":"10桌"},{"name":"陳沅寬","count":2,"table":"8桌"},{"name":"吳世陽","count":2,"table":"11桌"},{"name":"李聿","count":2,"table":"10桌"},{"name":"謝佳哲","count":2,"table":"10桌"},{"name":"戴子傑","count":3,"table":"12桌"},{"name":"林書廷","count":1,"table":"12桌"},{"name":"杜心陽","count":1,"table":"12桌"},{"name":"林詩婷","count":1,"table":"14桌"},{"name":"鍾灝","count":2,"table":"11桌"},{"name":"陳彥辰","count":1,"table":"10桌"},{"name":"王姿庭","count":2,"table":"12桌"},{"name":"陳昭瑋","count":1,"table":"8桌"},{"name":"石佳宜","count":1,"table":"12桌"},{"name":"鍾智傑","count":1,"table":"12桌"},{"name":"林家均","count":1,"table":"8桌"},{"name":"陳娟娟","count":3,"table":"13桌"},{"name":"洪政炫","count":1,"table":"1桌"},{"name":"陳呂美都","count":1,"table":"1桌"},{"name":"陳明裕","count":4,"table":"13桌"},{"name":"洪水湖","count":1,"table":"1桌"},{"name":"盧建甫","count":2,"table":"4桌"},{"name":"吳奇隆","count":1,"table":"4桌"},{"name":"林宛儒","count":1,"table":"5桌"},{"name":"李盈潔","count":2,"table":"5桌"},{"name":"陳冠文","count":1,"table":"5桌"},{"name":"李岱樺","count":1,"table":"5桌"},{"name":"張元茂","count":1,"table":"5桌"},{"name":"謝旻蓁","count":1,"table":"4桌"},{"name":"吳鎧安","count":1,"table":"4桌"},{"name":"洪羽勳","count":1,"table":"4桌"},{"name":"鄧裕霖","count":1,"table":"5桌"},{"name":"陳揆中","count":1,"table":"2桌"},{"name":"鄭舒婷","count":2,"table":"3桌"},{"name":"曾雅琪","count":1,"table":"3桌"},{"name":"胡嘉芸","count":1,"table":"3桌"},{"name":"洪翊珈","count":1,"table":"3桌"},{"name":"郭俊佑","count":1,"table":"2桌"},{"name":"李晨嵐","count":1,"table":"8桌"},{"name":"楊雅惠","count":2,"table":"2桌"},{"name":"王繶蓁","count":1,"table":"2桌"},{"name":"陳怡蓁","count":1,"table":"2桌"},{"name":"陳沛蓁","count":1,"table":"8桌"},{"name":"吳歆惟","count":1,"table":"8桌"},{"name":"曾苡珊","count":1,"table":"3桌"},{"name":"鄭立程","count":2,"table":"3桌"},{"name":"陳翊亭","count":4,"table":"6桌"},{"name":"陳幸雲","count":3,"table":"7桌"},{"name":"鍾兆華","count":3,"table":"7桌"},{"name":"吳晨瑋","count":1,"table":"1桌"},{"name":"陳俊良","count":1,"table":"7桌"},{"name":"陳允銘","count":3,"table":"7桌"},{"name":"陳允達","count":2,"table":"1桌"},{"name":"洪承逸","count":1,"table":"11桌"},{"name":"吳德瑋","count":2,"table":"11桌"},{"name":"洪政樑","count":2,"table":"1桌"},{"name":"劉秀薇","count":2,"table":"6桌"},{"name":"張渭濱","count":4,"table":"15桌"},{"name":"張育濬","count":1,"table":"8桌"},{"name":"鄭採文","count":1,"table":"14桌"},{"name":"曾麒峰","count":3,"table":"14桌"},{"name":"楊欣哲","count":1,"table":"14桌"},{"name":"陳穎","count":2,"table":"10桌"},{"name":"洪宇生","count":2,"table":"15桌"},{"name":"洪宇立","count":1,"table":"11桌"},{"name":"陳翊安","count":1,"table":"11桌"},{"name":"洪政炫 +1","count":1,"table":"15桌"},{"name":"洪水湖 +1","count":1,"table":"1桌"},{"name":"吳晨瑋 +1","count":1,"table":"1桌"},{"name":"吳晨瑋 +2","count":1,"table":"6桌"},{"name":"吳晨瑋 +3","count":1,"table":"6桌"}]/*__DATA__*/;
+
+const input = document.getElementById('q');
+const resultsEl = document.getElementById('results');
+const hintEl = document.getElementById('hint');
+
+function render(query) {
+  const q = query.trim();
+  resultsEl.innerHTML = '';
+  if (!q) {
+    hintEl.style.display = 'block';
+    hintEl.textContent = '輸入姓名後會自動顯示您的桌次';
+    return;
+  }
+  hintEl.style.display = 'none';
+
+  const matches = SEAT_DATA.filter(g => g.name.includes(q));
+
+  if (matches.length === 0) {
+    resultsEl.innerHTML = '<div class="no-match">查無此姓名，請確認輸入是否正確，<br>或洽現場招待人員協助查詢</div>';
+    return;
+  }
+
+  for (const g of matches) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const partyText = g.count > 1 ? `<div class="party">共 ${g.count} 位</div>` : '';
+    card.innerHTML = `
+      <div>
+        <div class="name">${g.name}</div>
+        ${partyText}
+      </div>
+      <div class="table">${g.table}</div>
+    `;
+    resultsEl.appendChild(card);
+  }
+}
+
+input.addEventListener('input', () => render(input.value));
+</script>
+</body>
+</html>
